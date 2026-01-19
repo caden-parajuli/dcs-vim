@@ -1,0 +1,12 @@
+δ Bool = True | False
+
+τ K X _ _ = X
+
+
+{- this term should be ruled out because it is diverging, and indeed it is,
+   because we cannot cast Bool R to R. -}
+loop A = ω loop(b) : K Bool .
+         γ b {
+         True → loop b
+         | False → loop b
+         }

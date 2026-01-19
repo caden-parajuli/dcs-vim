@@ -1,0 +1,43 @@
+local M = {}
+
+local env = require("dcs.lisp.env")
+local pp = require("dcs.lisp.pp")
+
+function M.setup(buffer)
+    M.process = require("dcs.process")._process
+    M.env = env.base_env(buffer, M.process)
+    M.setup = function () end
+end
+
+function M.eval(buffer, t)
+    M.setup(buffer)
+
+    if t == nil then
+        return nil
+    elseif type(t) == "number" or type(t) == "string" then
+        return t
+    elseif t.t == "Symbol" then
+        return M.env[t.value]
+    elseif t.t == "Pair" then
+        --- @todo pairs
+    elseif t.t == "Call" then
+        local f = M.eval(t[1])
+
+        local args = {}
+        for i, arg in ipairs(t) do
+            if i > 1 then
+                args[i - 1] = M.eval(arg)
+            end
+        end
+
+        if f == nil then
+            vim.notify(string.format("Function not defined: %s", pp.pPrint(t[1])))
+            return nil
+        end
+
+        return f(unpack(args))
+    end
+end
+
+return M
+
