@@ -7,6 +7,39 @@ else
     M.message = print
 end
 
+function M.list(...)
+    return { ... }
+end
+
+function M.cons(car, cdr)
+    if type(cdr) == "table" then
+        table.insert(cdr, 1, car)
+        return cdr
+    else
+        return { car, cdr }
+    end
+end
+
+function M.car(cons)
+    return cons[1]
+end
+
+function M.cdr(cons)
+    if vim.list_slice then
+        return vim.list_slice(cons, 2, nil)
+    else
+        local cdr = {}
+        for i = 2,#cons do
+            cdr[i - 1] = cons[i]
+        end
+        return cdr
+    end
+end
+
+function M.cadr(cons)
+    return cons[2]
+end
+
 function M.point()
     return vim.fn.wordcount().cursor_chars
 end
@@ -22,6 +55,10 @@ end
 
 function M.buffer_file_name()
     return vim.fn.expand("%")
+end
+
+function M.find_file(filename)
+    return vim.cmd("e " .. filename)
 end
 
 function M.line_col_to_offset(lnum, c)
@@ -62,11 +99,7 @@ function M.offset_to_line_col(buffer, offset)
         line_offset = line_offset + len + 1
     end
 
-    return 0,0
-end
-
-function M.list(...)
-    return {...}
+    return 0, 0
 end
 
 if vim.api then

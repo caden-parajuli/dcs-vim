@@ -7,6 +7,7 @@ local commands = require("dcs.dcs_commands")
 local highlight = require("dcs.highlight")
 local extents = require("dcs.term_extents")
 local emacs = require("dcs.emacs_utils")
+local lookup_sym = require("dcs.lookup_sym")
 
 if not vim.keymap then
     vim.keymap = {
@@ -39,6 +40,7 @@ function M.setup()
     vim.keymap.set({ "n", "v" }, "<Plug>FreeEdit", only_in_struct_edit(struct_edit.free_edit))
     vim.keymap.set({ "n", "v" }, "<Plug>ShowTypeInfo", only_in_struct_edit(info.show_type_info))
     vim.keymap.set({ "n", "v" }, "<Plug>Eval", only_in_struct_edit(eval.eval))
+    vim.keymap.set({ "n", "v" }, "<Plug>LookupSym", only_in_struct_edit(lookup_sym.lookup_sym_at_point))
     vim.keymap.set({ "n", "v" }, "<Plug>NextAnchorStart", only_in_struct_edit(extents.next_extent_anchor_start))
     vim.keymap.set({ "n", "v" }, "<Plug>NextAnchorEnd", only_in_struct_edit(extents.next_extent_anchor_end))
     vim.keymap.set({ "n", "v" }, "<Plug>ClearNavigation",

@@ -8,6 +8,7 @@ local errors = require("dcs.errors")
 local struct_edit = require("dcs.struct_edit")
 local inspect = require("dcs.inspect")
 local extents = require("dcs.term_extents")
+local lookup_sym = require("dcs.lookup_sym")
 
 local function with_buffer(buffer, fun)
     return function(...)
@@ -31,14 +32,15 @@ function M.base_env(buffer, process)
         ["<="] = function(a, b) return a <= b end,
         [">="] = function(a, b) return a >= b end,
         ["="] = function(a, b) return a == b end,
-        ["car"] = function(t) return t[1] end,
-        ["cdr"] = function(t) return t[2] end,
-        ["cadr"] = function(t) return t[2][1] end,
+        ["list"] = emacs.list,
+        ["cons"] = emacs.cons,
+        ["car"] = emacs.car,
+        ["cdr"] = emacs.cdr,
+        ["cadr"] = emacs.cadr,
         ["message"] = emacs.message,
         ["dcs-mode-noop"] = commands.dcs_noop,
         ["dcs-mode-comment"] = commands.dcs_comment,
         ["progn"] = function() return arg[#arg] end, -- LISP is strict
-        ["list"] = emacs.list,
 
         ["dcs-mode-highlight-comment"] = with_buffer(buffer, highlight.highlight_comment),
         ["dcs-mode-highlight-keyword"] = with_buffer(buffer, highlight.highlight_keyword),
@@ -60,6 +62,8 @@ function M.base_env(buffer, process)
         ["dcs-mode-inspect"] = inspect.inspect,
 
         ["dcs-mode-set-current-extents"] = extents.set_current_extents,
+
+        ["dcs-mode-jump-to-pos-in-file"] = lookup_sym.jump_to_pos_in_file,
     }
 end
 

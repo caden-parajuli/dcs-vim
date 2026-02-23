@@ -8,7 +8,7 @@ function M.dcs_comment(_) end
 
 --- Request the backend to dump internal type-checking info to a . file in current directory
 function M.dump_internal_info()
-    M.send("dump .dcs-dump.txt")
+    require("dcs.process").send("dump .dcs-dump.txt")
 end
 
 return M
