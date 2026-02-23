@@ -15,3 +15,4 @@ and : Bool → Bool → Bool = λ b1 b2 .
     True → b2
   | False → False }
 
+ε and True False

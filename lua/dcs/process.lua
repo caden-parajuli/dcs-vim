@@ -26,7 +26,9 @@ end
 --- Buffer for reading messages
 local message_queue = {}
 
-local function process_answer(buffer, evaluator)
+local function process_answer(buffer)
+    local evaluator = require("dcs.lisp.eval")
+
     --- Process an answer received from the backend
     ---@param err string?
     ---@param ans string?
@@ -78,12 +80,10 @@ function M.start_process(buffer)
         require("dcs.struct_edit").free_edit(true)
     end
 
-    local evaluator = require("dcs.lisp.eval")
-
     M._process = vim.system(backend_cmd(), {
         text = true,
         stdin = true,
-        stdout = process_answer(buffer, evaluator),
+        stdout = process_answer(buffer),
         detach = false,
     })
 

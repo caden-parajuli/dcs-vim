@@ -1,3 +1,7 @@
+local emacs = require("dcs.emacs_utils")
+local term_extents = require("dcs.term_extents")
+local struct_edit = require("dcs.struct_edit")
+
 local M = {}
 
 local function to_haskell_interactive(outdir)
@@ -9,8 +13,30 @@ local function to_haskell_interactive(outdir)
 end
 
 M.commands = {
+    -- Process
+    ["startProcess"] = function() require("dcs.process").start_process(emacs.current_buffer()) end,
+
+    -- Struct edit
+    ["structEdit"] = struct_edit.struct_edit,
+    ["freeEdit"] = struct_edit.free_edit,
+
+    -- Extents
+    ["clearExtents"] = term_extents.clear_current_extents,
+    ["nextExtentAnchorStart"] = term_extents.next_extent_anchor_start,
+    ["nextExtentAnchorEnd"] = term_extents.next_extent_anchor_end,
+
+    -- Errors
+    ["selectErrorBuffer"] = function()
+        require("dcs.errors").highlight_errors()
+        vim.cmd("copen")
+    end,
+    ["nextError"] = function() vim.cmd("cnext") end,
+    ["prevError"] = function() vim.cmd("cprev") end,
+
     ["toHaskell"] = to_haskell_interactive,
     ["lookupSym"] = require("dcs.lookup_sym").lookup_sym_at_point,
+    ["eval"] = require("dcs.dcs_commands").eval,
+    ["dump"] = require("dcs.dcs_commands").dump_internal_info,
 }
 
 ---@param opts vim.api.keyset.create_user_command.command_args

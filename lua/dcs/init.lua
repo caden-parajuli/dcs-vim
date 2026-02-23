@@ -34,8 +34,6 @@ function M.setup(user_config)
         group = M.group,
         callback = M.on_file,
     })
-
-    require("dcs.commands").setup()
 end
 
 ---@param ev_args vim.api.keyset.create_autocmd.callback_args
@@ -44,6 +42,7 @@ function M.on_file(ev_args)
 
     M.process.start_process(ev_args.buf)
 
+    require("dcs.commands").setup(ev_args.buf)
     require("dcs.keymap").setup()
 end
 

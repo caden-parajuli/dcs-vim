@@ -12,8 +12,8 @@ local function complete(ArgLead, CmdLine, CursorPos)
     return commands
 end
 
-function M.setup()
-    vim.api.nvim_create_user_command("Dcs", shared.handler, { nargs = 1, complete = complete })
+function M.setup(buffer)
+    vim.api.nvim_buf_create_user_command(buffer, "Dcs", shared.handler, { nargs = 1, complete = complete })
 end
 
 return M
