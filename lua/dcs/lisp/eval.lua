@@ -3,14 +3,14 @@ local M = {}
 local env = require("dcs.lisp.env")
 local pp = require("dcs.lisp.pp")
 
-function M.setup(buffer)
-    M.process = require("dcs.process")._process
+function M.setup(buffer, process)
+    M.process = process
     M.env = env.base_env(buffer, M.process)
-    M.setup = function () end
+    M.setup = function() end
 end
 
-function M.eval(buffer, t)
-    M.setup(buffer)
+function M.eval(buffer, process, t)
+    M.setup(buffer, process)
 
     if t == nil then
         return nil
@@ -19,19 +19,22 @@ function M.eval(buffer, t)
     elseif t.t == "Symbol" then
         return M.env[t.value]
     elseif t.t == "Pair" then
-        --- @todo pairs
+        return {
+            M.eval(buffer, process, t[1]),
+            M.eval(buffer, process, t[2])
+        }
     elseif t.t == "Call" then
-        local f = M.eval(t[1])
+        local f = M.eval(buffer, process, t[1])
 
         local args = {}
         for i, arg in ipairs(t) do
             if i > 1 then
-                args[i - 1] = M.eval(arg)
+                args[i - 1] = M.eval(buffer, process, arg)
             end
         end
 
         if f == nil then
-            vim.notify(string.format("Function not defined: %s", pp.pPrint(t[1])))
+            require("dcs.emacs_utils").message(string.format("Function not defined: %s", pp.pPrint(t[1])))
             return nil
         end
 
@@ -40,4 +43,3 @@ function M.eval(buffer, t)
 end
 
 return M
-

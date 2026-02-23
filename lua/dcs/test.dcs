@@ -1,12 +1,17 @@
 δ Bool = True | False
 
-τ K X _ _ = X
+not : Bool → Bool = λ b . γ b {
+     True → False
+   | False → True
+}
 
+or : Bool → Bool → Bool = λ b1 b2 .
+  γ b1 {
+    True → True
+  | False → b2 }
 
-{- this term should be ruled out because it is diverging, and indeed it is,
-   because we cannot cast Bool R to R. -}
-loop A = ω loop(b) : K Bool .
-         γ b {
-         True → loop b
-         | False → loop b
-         }
+and : Bool → Bool → Bool = λ b1 b2 .
+  γ b1 {
+    True → b2
+  | False → False }
+

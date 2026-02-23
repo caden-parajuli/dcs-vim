@@ -23,15 +23,16 @@ end
 
 --- Computes the extmark extents.
 --- Extmarks use a different position scheme since they are between characters
+---@param buffer integer
 ---@param start_offset integer
 ---@param end_offset integer
 ---@return integer start_lnum
 ---@return integer start_col
 ---@return integer end_lnum
 ---@return integer end_col
-local function get_ext(start_offset, end_offset)
-    local start_lnum, start_col = emacs.offset_to_line_col(start_offset)
-    local end_lnum, end_col = emacs.offset_to_line_col(end_offset)
+local function get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col = emacs.offset_to_line_col(buffer, start_offset)
+    local end_lnum, end_col = emacs.offset_to_line_col(buffer, end_offset)
 
     return start_lnum - 1, start_col - 1, end_lnum - 1, end_col
 end
@@ -44,10 +45,10 @@ end
 
 ---@param start_offset integer
 ---@param end_offset integer
-function M.highlight_keyword(start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = get_ext(start_offset, end_offset)
+function M.highlight_keyword(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    vim.api.nvim_buf_set_extmark(0, namespace, start_lnum, start_col, {
+    vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
         end_col = end_col,
         hl_group = "Keyword",
@@ -59,7 +60,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_comment(buffer, kind, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = get_ext(start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     local cases = {
         ["closed"] = function()
@@ -94,7 +95,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_error(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = get_ext(start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
@@ -107,7 +108,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.set_error_focus(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = get_ext(start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     current_error_focus = vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
@@ -130,6 +131,9 @@ end
 ---Clear the navigation focus if there is one, without rehighlighting.
 ---@param buffer integer
 function M.clear_navigation_focus_no_rehighlighting(buffer)
+    if not buffer then
+        buffer = 0
+    end
     if current_navigation_focus then
         vim.api.nvim_buf_del_extmark(buffer, namespace, current_navigation_focus.extmark)
         current_error_focus = nil
@@ -157,7 +161,7 @@ function M.set_navigation_focus(buffer, start_pos, end_pos)
         M.set_navigation_focus(buffer, end_pos, start_pos)
     end
 
-    local start_lnum, start_col, end_lnum, end_col = get_ext(start_pos, end_pos)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_pos, end_pos)
     new_navigation_focus = {
         start_offset = start_pos,
         start_lnum = start_lnum,
@@ -173,8 +177,7 @@ end
 ---@param buffer any
 function M.finish_set_navigation_focus(buffer)
     debug.debug_notify("entering dcs-finish-set-navigation-focus with buffer " .. vim.fn.bufname(buffer))
-    --- @todo implement this
-    -- highlight_errors -- put error highlighting back in place
+    require("dcs.errors").highlight_errors()
     current_navigation_focus = new_navigation_focus
 
     if current_navigation_focus == nil then
@@ -189,7 +192,7 @@ function M.finish_set_navigation_focus(buffer)
     })
 end
 
----Return t/nil depending on whether or not point is in the extent under navigation focus.
+---Return true/false depending on whether or not point is in the extent under navigation focus.
 ---@return boolean
 function M.point_in_navigation_focusp()
     if current_navigation_focus == nil then

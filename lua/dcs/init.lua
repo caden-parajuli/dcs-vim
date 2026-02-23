@@ -7,6 +7,8 @@ if vim.api then
     end
     vim.dict = id
     vim.list = id
+else
+    vim.command = vim.cmd
 end
 
 M.config = require("dcs.config")
@@ -14,6 +16,7 @@ M.emacs = require("dcs.emacs_utils")
 M.process = require("dcs.process")
 M.struct_edit = require("dcs.struct_edit").struct_edit
 M.highlight = require("dcs.highlight")
+M.keymap = require("dcs.keymap")
 
 M.group = vim.api.nvim_create_augroup("dcs", {})
 M.namespace = vim.api.nvim_create_namespace("dcs")
@@ -38,7 +41,8 @@ end
 function M.on_file(ev_args)
     vim.bo.commentstring = "-- %s"
 
-    M.start_process(ev_args.buf)
+    M.process.start_process(ev_args.buf)
+    M.keymap.setup()
 end
 
 M.eval = require("dcs.lisp.eval").eval

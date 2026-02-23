@@ -1,3 +1,14 @@
+## Requirements
+
+<!-- todo: deterime required minor version -->
+For Neovim, version 0.10 or later is required.
+
+For Vim, version 8.2.0775 or later is required, and your Vim must have
+Lua support. To check for this, try `:lua print(_VERSION)`. If this does not work,
+verify the output of `vim --version` contains `+lua`. If it does not, then your
+Vim was not compiled with Lua support.
+If it contains `+lua/dyn`, see [here](https://vi.stackexchange.com/questions/13017/how-to-use-lua-in-vim)
+
 ## Installation
 
 ## Differences from Emacs dcs-mode
@@ -8,15 +19,6 @@ However, error messages are no longer separated into a brief message and details
 these are combined into one message in the quickfix list since the quickfix list cannot display multiline messages.
 
 Syntax colors are taken from Vim's highlight groups, rather than custom defined values.
-
-## Requirements
-
-<!-- todo: deterime required minor version -->
-For Neovim, version 0.10 or later is required.
-
-For Vim, 8.2.0775 or later is required (including Vim 9+), and your Vim must be
-compiled wih lua support. To check for this, verify the output of `vim --version`
-includes `+lua`.
 
 ## Implementation Details
 

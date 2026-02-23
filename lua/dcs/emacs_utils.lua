@@ -1,13 +1,18 @@
 local M = {}
 
-M.message = vim.notify
+if vim.notify ~= nil then
+    -- M.message = vim.notify
+    M.message = print
+else
+    M.message = print
+end
 
 function M.point()
     return vim.fn.wordcount().cursor_chars
 end
 
 function M.goto_char(pos)
-    local lnum, col = M.offset_to_line_col(pos)
+    local lnum, col = M.offset_to_line_col(M.current_buffer(), pos)
     vim.fn.cursor(lnum, col)
 end
 
@@ -19,7 +24,6 @@ function M.buffer_file_name()
     return vim.fn.expand("%")
 end
 
---- @todo may not be fully accurate *on* multi-byte chars
 function M.line_col_to_offset(lnum, c)
     ---@diagnostic disable-next-line: param-type-mismatch
     local lines = vim.fn.getbufline("%", 1, "$")
@@ -40,9 +44,9 @@ function M.line_col_to_offset(lnum, c)
     return 0
 end
 
-function M.offset_to_line_col(offset)
+function M.offset_to_line_col(buffer, offset)
     ---@diagnostic disable-next-line: param-type-mismatch
-    local lines = vim.fn.getbufline("%", 1, "$")
+    local lines = vim.fn.getbufline(buffer, 1, "$")
 
     local line_offset = 0
     for l, line in ipairs(lines) do
@@ -59,6 +63,21 @@ function M.offset_to_line_col(offset)
     end
 
     return 0,0
+end
+
+function M.list(...)
+    return {...}
+end
+
+if vim.api then
+    function M.insert(str)
+        vim.api.nvim_put(vim.split(str, "\n"), "l", false, false)
+    end
+else
+    function M.insert(str)
+        vim.g.dcs_insert_str = str
+        vim.cmd("put =b:dcs_insert_str")
+    end
 end
 
 return M

@@ -6,7 +6,20 @@ local highlight = require("dcs.highlight")
 local info = require("dcs.info")
 local errors = require("dcs.errors")
 local struct_edit = require("dcs.struct_edit")
+local inspect = require("dcs.inspect")
+local extents = require("dcs.term_extents")
 
+local function with_buffer(buffer, fun)
+    return function(...)
+        fun(buffer, ...)
+    end
+end
+
+---Create an environment for the Lisp evaluator.
+---Some of these symbols are likely unnecessary.
+---@param buffer integer
+---@param process any
+---@return table
 function M.base_env(buffer, process)
     return {
         ["+"] = function(a, b) return a + b end,
@@ -18,28 +31,35 @@ function M.base_env(buffer, process)
         ["<="] = function(a, b) return a <= b end,
         [">="] = function(a, b) return a >= b end,
         ["="] = function(a, b) return a == b end,
+        ["car"] = function(t) return t[1] end,
+        ["cdr"] = function(t) return t[2] end,
+        ["cadr"] = function(t) return t[2][1] end,
         ["message"] = emacs.message,
         ["dcs-mode-noop"] = commands.dcs_noop,
         ["dcs-mode-comment"] = commands.dcs_comment,
         ["progn"] = function() return arg[#arg] end, -- LISP is strict
+        ["list"] = emacs.list,
 
-        ["dcs-mode-highlight-comment"] = function(kind, start, ending)
-            highlight.highlight_comment(buffer, kind, start, ending)
-        end,
-        ["dcs-mode-highlight-keyword"] = highlight.highlight_keyword,
-        ["dcs-mode-highlight-error"] = function(start, ending)
-            highlight.highlight_error(buffer, start, ending)
-        end,
+        ["dcs-mode-highlight-comment"] = with_buffer(buffer, highlight.highlight_comment),
+        ["dcs-mode-highlight-keyword"] = with_buffer(buffer, highlight.highlight_keyword),
+        ["dcs-mode-highlight-error"] = with_buffer(buffer, highlight.highlight_error),
+        ["dcs-finish-set-navigation-focus"] = with_buffer(buffer, highlight.finish_set_navigation_focus),
 
         ["dcs-info-at-point"] = info.info_at_point,
 
-        ["dcs-mode-root-error"] = errors.root_error,
-        ["dcs-mode-undefined-sym"] = errors.undefined_sym,
-        ["dcs-mode-variance-error"] = errors.variance_error,
-        ["dcs-mode-arity-error"] = errors.arity_error,
-        ["dcs-mode-type-error"] = errors.type_error,
-        ["dcs-mode-import-error"] = errors.import_error,
-        ["dcs-mode-finish-init"] = struct_edit.finish_init,
+        ["dcs-mode-root-error"] = with_buffer(buffer, errors.root_error),
+        ["dcs-mode-undefined-sym"] = with_buffer(buffer, errors.undefined_sym),
+        ["dcs-mode-variance-error"] = with_buffer(buffer, errors.variance_error),
+        ["dcs-mode-arity-error"] = with_buffer(buffer, errors.arity_error),
+        ["dcs-mode-type-error"] = with_buffer(buffer, errors.type_error),
+        ["dcs-mode-import-error"] = with_buffer(buffer, errors.import_error),
+        ["dcs-mode-parsing-error"] = errors.parsing_error,
+
+        ["dcs-mode-finish-init"] = with_buffer(buffer, struct_edit.finish_init),
+
+        ["dcs-mode-inspect"] = inspect.inspect,
+
+        ["dcs-mode-set-current-extents"] = extents.set_current_extents,
     }
 end
 

@@ -48,10 +48,10 @@ local function process_answer(buffer, evaluator)
                 table.insert(message_queue, message_tail)
 
                 local message = table.concat(message_queue)
-                vim.notify("Recieved message: " .. message)
+                debug.debug_notify("Recieved message: " .. message)
 
                 vim.schedule(function()
-                    evaluator.eval(buffer, parser.parse(message))
+                    evaluator.eval(buffer, M._process, parser.parse(message))
                 end)
 
                 message_queue = { next_message }
@@ -75,7 +75,7 @@ function M.start_process(buffer)
         vim.notify("Restarting dcs backend", vim.log.levels.INFO)
         M._process:kill('sigterm')
         M._process = nil
-        --- @todo (dcs-mode-free-edit t)
+        require("dcs.struct_edit").free_edit(true)
     end
 
     local evaluator = require("dcs.lisp.eval")
@@ -83,15 +83,22 @@ function M.start_process(buffer)
     M._process = vim.system(backend_cmd(), {
         text = true,
         stdin = true,
-        stdout = process_answer(evaluator, buffer),
+        stdout = process_answer(buffer, evaluator),
         detach = false,
     })
 
-    --- @todo make this run on buffer deletion
     vim.api.nvim_create_autocmd("VimLeavePre", {
         desc = "Kill dcs process on exit",
         callback = function()
             M.kill()
+        end
+    })
+    vim.api.nvim_create_autocmd("BufDelete", {
+        desc = "Kill dcs process on buffer deletion",
+        buffer = buffer,
+        callback = function()
+            M.kill()
+            vim.notify("killed")
         end
     })
 end
