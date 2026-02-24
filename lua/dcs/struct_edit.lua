@@ -4,6 +4,7 @@ local emacs = require("dcs.emacs_utils")
 local errors = require("dcs.errors")
 
 M.in_struct_edit = false
+M.edit_autocmd = nil
 
 function M.try_send_init()
     vim.fn.execute("w")
@@ -16,7 +17,31 @@ function M.struct_edit()
     require("dcs.errors").clear_errors()
     M.try_send_init()
 
-    --- @todo use an autocmd to switch to free edit on BufModified
+    if vim.api and M.edit_autocmd == nil then
+        M.edit_autocmd = vim.api.nvim_create_autocmd(
+            { "TextChanged", "TextChangedI", "TextChangedP" },
+            {
+                buffer = emacs.current_buffer(),
+                desc = "Enter free edit mode on buffer change",
+                group = "dcs",
+                callback = function(_)
+                    M.free_edit(true)
+                    M.edit_autocmd = nil
+                    return true
+                end
+            }
+        )
+    elseif M.edit_autocmd == nil then
+        --- @todo test this, and figure out a way to keep track of it and delete
+        local acmd = vim.dict({
+            event = vim.dict({ "TextChanged", "TextChangedI", "TextChangedP" }),
+            group = "dcs",
+            bufnr = emacs.current_buffer(),
+            cmd = "Dcs freeEdit",
+            once = true
+        })
+        vim.fn.autocmd_add(vim.list({ acmd }))
+    end
 end
 
 function M.finish_init()
@@ -24,14 +49,17 @@ function M.finish_init()
     errors.create_error_buffer()
 end
 
----dcs, begin free editing
+--- begin free editing
 function M.free_edit(suppress_message)
     if not suppress_message then
         emacs.message("Resuming free editing")
     end
     M.in_struct_edit = false
 
-    --- @todo remove the autocmd
+    if M.edit_autocmd then
+        vim.api.nvim_del_autocmd(M.edit_autocmd)
+        M.edit_autocmd = nil
+    end
 
     require("dcs.highlight").clear_error_focus(0)
     require("dcs.highlight").clear_navigation_focus_no_rehighlighting(0)
@@ -44,6 +72,5 @@ function M.toggle_struct_edit()
         M.struct_edit()
     end
 end
-
 
 return M

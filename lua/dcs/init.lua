@@ -7,8 +7,10 @@ if vim.api then
     end
     vim.dict = id
     vim.list = id
-else
-    vim.command = vim.cmd
+end
+
+if vim.cmd == nil then
+    vim.cmd = vim.command
 end
 
 M.config = require("dcs.config")

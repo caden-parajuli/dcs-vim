@@ -58,7 +58,7 @@ function M.buffer_file_name()
 end
 
 function M.find_file(filename)
-    return vim.cmd("e " .. filename)
+    vim.fn.execute("e " .. filename)
 end
 
 function M.line_col_to_offset(lnum, c)
@@ -109,7 +109,7 @@ if vim.api then
 else
     function M.insert(str)
         vim.g.dcs_insert_str = str
-        vim.cmd("put =b:dcs_insert_str")
+        vim.fn.execute("put =b:dcs_insert_str")
     end
 end
 

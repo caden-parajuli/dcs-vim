@@ -28,10 +28,10 @@ M.commands = {
     -- Errors
     ["selectErrorBuffer"] = function()
         require("dcs.errors").highlight_errors()
-        vim.cmd("copen")
+        vim.fn.execute("copen")
     end,
-    ["nextError"] = function() vim.cmd("cnext") end,
-    ["prevError"] = function() vim.cmd("cprev") end,
+    ["nextError"] = function() vim.fn.execute("cnext") end,
+    ["prevError"] = function() vim.fn.execute("cprev") end,
 
     ["toHaskell"] = to_haskell_interactive,
     ["lookupSym"] = require("dcs.lookup_sym").lookup_sym_at_point,

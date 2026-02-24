@@ -22,10 +22,10 @@ function M.toggle_buffer()
 
     if window == -1 then
         -- No window associated with inspect buffer
-        vim.cmd("setlocal splitbelow")
-        vim.cmd(string.format("sview +b%d", buffer))
+        vim.fn.execute("setlocal splitbelow")
+        vim.fn.execute(string.format("sview +b%d", buffer))
     else
-        vim.cmd(string.format("close %d", window))
+        vim.fn.execute(string.format("close %d", window))
     end
 end
 
@@ -37,8 +37,8 @@ function M.inspect(str)
     local window = vim.fn.bufwinid(buffer)
 
     if window == -1 then
-        vim.cmd("setlocal splitbelow")
-        vim.cmd(string.format("sview +b%d", buffer))
+        vim.fn.execute("setlocal splitbelow")
+        vim.fn.execute(string.format("sview +b%d", buffer))
 
         window = vim.fn.bufwinid(buffer)
         vim.fn.win_gotoid(start_win)

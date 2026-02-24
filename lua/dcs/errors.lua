@@ -127,7 +127,7 @@ function M.create_error_buffer()
     populate_quickfix()
 
     if num_errors > 1 then
-        vim.cmd("copen")
+        vim.fn.execute("copen")
     end
 end
 
