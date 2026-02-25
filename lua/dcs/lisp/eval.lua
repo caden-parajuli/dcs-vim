@@ -3,14 +3,13 @@ local M = {}
 local env = require("dcs.lisp.env")
 local pp = require("dcs.lisp.pp")
 
-function M.setup(buffer, process)
-    M.process = process
-    M.env = env.base_env(buffer, M.process)
+function M.setup(buffer)
+    M.env = env.base_env(buffer)
     M.setup = function() end
 end
 
-function M.eval(buffer, process, t)
-    M.setup(buffer, process)
+function M.eval(buffer, t)
+    M.setup(buffer)
 
     if t == nil then
         return nil
@@ -20,16 +19,16 @@ function M.eval(buffer, process, t)
         return M.env[t.value]
     elseif t.t == "Pair" then
         return {
-            M.eval(buffer, process, t[1]),
-            M.eval(buffer, process, t[2])
+            M.eval(buffer, t[1]),
+            M.eval(buffer, t[2])
         }
     elseif t.t == "Call" then
-        local f = M.eval(buffer, process, t[1])
+        local f = M.eval(buffer, t[1])
 
         local args = {}
         for i, arg in ipairs(t) do
             if i > 1 then
-                args[i - 1] = M.eval(buffer, process, arg)
+                args[i - 1] = M.eval(buffer, arg)
             end
         end
 

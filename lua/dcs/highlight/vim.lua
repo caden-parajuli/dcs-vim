@@ -2,11 +2,18 @@ local M = {}
 
 local debug = require("dcs.debug")
 local emacs = require("dcs.emacs_utils")
+local shared = require("dcs.highlight.shared")
 
-local namespace = vim.api.nvim_create_namespace("dcs")
+---@class (exact) NavigationFocus
+---@field start_offset integer
+---@field start_lnum integer
+---@field start_col integer
+---@field end_offset integer
+---@field end_lnum integer
+---@field end_col integer
+---@field textprop integer
 
 local current_error_focus = nil
-
 ---@class (exact) NavigationFocus
 local current_navigation_focus = nil
 ---@class (exact) NavigationFocus
@@ -21,43 +28,175 @@ function M.rehighlight(callback)
     require("dcs.process").send(table.concat{"rehighlight ", tostring(emacs.point()), " ", callback})
 end
 
---- @todo Implement Vim version of all of this with text properties
+function M.log_highlight(kind, startpos, endpos)
+    debug.debug_notify(string.format("highlight %s %d %d in %s", kind, startpos, endpos, vim.fn.expand("%")))
+end
+
+function M.rehighlight(callback)
+    require("dcs.process").send(table.concat{"rehighlight ", tostring(emacs.point()), " ", callback})
+end
 
 
--- ---Clear the navigation focus if there is one, requesting the backend to issue the callback, given as a string.
--- ---@param buffer integer
--- ---@param callback string
--- function M.clear_navigation_focus(buffer, callback)
---     M.clear_navigation_focus_no_rehighlighting(buffer)
---
---     M.rehighlight(callback)
--- end
+---@param buffer integer
+function M.clear_highlights(buffer)
+    --- @todo vim.api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+end
 
--- ---Clear the navigation focus if there is one, with no callback for the backend to issue.
--- ---@param buffer integer
--- function M.clear_navigation_focus_no_continuation(buffer)
---     M.clear_navigation_focus(buffer, "(dcs-mode-noop)")
--- end
+---@param start_offset integer
+---@param end_offset integer
+function M.highlight_keyword(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
 
--- ---@param buffer integer
--- function M.set_navigation_focus(buffer, start_pos, end_pos)
---     if start_pos > end_pos then
---         M.set_navigation_focus(buffer, end_pos, start_pos)
---     end
---
---     local start_lnum, start_col, end_lnum, end_col = get_ext(start_pos, end_pos)
---     new_navigation_focus = {
---         start_offset = start_pos,
---         start_lnum = start_lnum,
---         start_col = start_col,
---         end_offset = end_pos,
---         end_lnum = end_lnum,
---         end_col = end_col,
---     }
---     M.clear_navigation_focus(buffer, "(dcs-finish-set-navigation-focus)")
--- end
+    --- @todo
+    -- vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --     end_line = end_lnum,
+    --     end_col = end_col,
+    --     hl_group = "Keyword",
+    -- })
+end
 
----Return t/nil depending on whether or not point is in the extent under navigation focus.
+---@param buffer integer
+---@param kind string
+---@param start_offset integer
+---@param end_offset integer
+function M.highlight_comment(buffer, kind, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+
+    --- @todo
+    -- local cases = {
+    --     ["closed"] = function()
+    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --             end_line = end_lnum,
+    --             end_col = end_col,
+    --             hl_group = "Comment",
+    --         })
+    --     end,
+    --     ["open-right"] = function()
+    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --             end_col = end_col,
+    --             end_right_gravity = true,
+    --             hl_group = "Comment",
+    --         })
+    --     end,
+    --     ["open-left"] = function()
+    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --             end_col = end_col,
+    --             right_gravity = false,
+    --             hl_group = "Comment",
+    --         })
+    --     end
+    -- }
+    --
+    -- return cases[kind]()
+end
+
+--#region Error Highlighting
+
+---@param buffer integer
+---@param start_offset integer
+---@param end_offset integer
+function M.highlight_error(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+
+    --- @todo
+    -- vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --     end_line = end_lnum,
+    --     end_col = end_col,
+    --     hl_group = "Error",
+    -- })
+end
+
+---@param buffer integer
+---@param start_offset integer
+---@param end_offset integer
+function M.set_error_focus(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+
+    --- @todo
+    -- current_error_focus = vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
+    --     end_line = end_lnum,
+    --     end_col = end_col,
+    --     hl_group = "DiagnosticUnderlineError",
+    -- })
+end
+
+---@param buffer integer
+function M.clear_error_focus(buffer)
+    if current_error_focus then
+        --- @todo vim.api.nvim_buf_del_extmark(buffer, namespace, current_error_focus)
+        current_error_focus = nil
+    end
+end
+
+--#endregion
+--#region Navigation focus
+
+---Clear the navigation focus if there is one, without rehighlighting.
+---@param buffer integer
+function M.clear_navigation_focus_no_rehighlighting(buffer)
+    if not buffer then
+        buffer = 0
+    end
+    if current_navigation_focus then
+        --- @todo vim.api.nvim_buf_del_extmark(buffer, namespace, current_navigation_focus.extmark)
+        current_error_focus = nil
+    end
+end
+
+---Clear the navigation focus if there is one, requesting the backend to issue the callback, given as a string.
+---@param buffer integer
+---@param callback string
+function M.clear_navigation_focus(buffer, callback)
+    M.clear_navigation_focus_no_rehighlighting(buffer)
+
+    M.rehighlight(callback)
+end
+
+---Clear the navigation focus if there is one, with no callback for the backend to issue.
+---@param buffer integer
+function M.clear_navigation_focus_no_continuation(buffer)
+    M.clear_navigation_focus(buffer, "(dcs-mode-noop)")
+end
+
+---@param buffer integer
+function M.set_navigation_focus(buffer, start_pos, end_pos)
+    if start_pos > end_pos then
+        M.set_navigation_focus(buffer, end_pos, start_pos)
+    end
+
+    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_pos, end_pos)
+    new_navigation_focus = {
+        start_offset = start_pos,
+        start_lnum = start_lnum,
+        start_col = start_col,
+        end_offset = end_pos,
+        end_lnum = end_lnum,
+        end_col = end_col
+    }
+    M.clear_navigation_focus(buffer, "(dcs-finish-set-navigation-focus)")
+end
+
+---Will be issued by backend to complete processing after rehighlighting is done
+---@param buffer any
+function M.finish_set_navigation_focus(buffer)
+    debug.debug_notify("entering dcs-finish-set-navigation-focus with buffer " .. vim.fn.bufname(buffer))
+    require("dcs.errors").highlight_errors()
+    current_navigation_focus = new_navigation_focus
+
+    if current_navigation_focus == nil then
+        return
+    end
+    --- @todo
+    -- current_navigation_focus.extmark = vim.api.nvim_buf_set_extmark(buffer, namespace,
+    --     current_navigation_focus.start_lnum, current_navigation_focus.start_col, {
+    --     end_line = current_navigation_focus.end_lnum,
+    --     end_col = current_navigation_focus.end_col,
+    --     --- @todo fix the hl_group
+    --     hl_group = "Italic",
+    -- })
+end
+
+---Return true/false depending on whether or not point is in the extent under navigation focus.
 ---@return boolean
 function M.point_in_navigation_focusp()
     if current_navigation_focus == nil then
@@ -79,5 +218,4 @@ function M.extent_of_navigation_focus()
 end
 
 --#endregion
-
 return M

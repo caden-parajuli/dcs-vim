@@ -14,7 +14,7 @@ end
 
 M.commands = {
     -- Process
-    ["startProcess"] = function() require("dcs.process").start_process(emacs.current_buffer()) end,
+    ["startProcess"] = function() require("dcs.process.neovim").start_process(emacs.current_buffer()) end,
 
     -- Struct edit
     ["structEdit"] = struct_edit.struct_edit,
@@ -38,16 +38,5 @@ M.commands = {
     ["eval"] = require("dcs.dcs_commands").eval,
     ["dump"] = require("dcs.dcs_commands").dump_internal_info,
 }
-
----@param opts vim.api.keyset.create_user_command.command_args
-function M.handler(opts)
-    local command = opts.fargs[1]
-    if command ~= nil then
-        local f = M.commands[command]
-        if f ~= nil then
-            return f()
-        end
-    end
-end
 
 return M

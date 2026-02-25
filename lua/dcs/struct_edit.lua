@@ -18,6 +18,7 @@ function M.struct_edit()
     M.try_send_init()
 
     if vim.api and M.edit_autocmd == nil then
+        -- Neovim
         M.edit_autocmd = vim.api.nvim_create_autocmd(
             { "TextChanged", "TextChangedI", "TextChangedP" },
             {
@@ -32,19 +33,20 @@ function M.struct_edit()
             }
         )
     elseif M.edit_autocmd == nil then
-        --- @todo test this, and figure out a way to keep track of it and delete
-        local acmd = vim.dict({
-            event = vim.dict({ "TextChanged", "TextChangedI", "TextChangedP" }),
+        -- Vim
+        M.edit_autocmd = vim.dict({
+            event = vim.list({ "TextChanged", "TextChangedI", "TextChangedP" }),
             group = "dcs",
             bufnr = emacs.current_buffer(),
             cmd = "Dcs freeEdit",
             once = true
         })
-        vim.fn.autocmd_add(vim.list({ acmd }))
+        vim.fn.autocmd_add(vim.list({ M.edit_autocmd }))
     end
 end
 
 function M.finish_init()
+    print("In struct edit")
     M.in_struct_edit = true
     errors.create_error_buffer()
 end
@@ -57,7 +59,14 @@ function M.free_edit(suppress_message)
     M.in_struct_edit = false
 
     if M.edit_autocmd then
-        vim.api.nvim_del_autocmd(M.edit_autocmd)
+        if vim.api then
+            -- Neovim
+            vim.api.nvim_del_autocmd(M.edit_autocmd)
+        else
+            -- Vim
+            vim.fn.autocmd_delete(vim.list({ M.edit_autocmd }))
+        end
+
         M.edit_autocmd = nil
     end
 

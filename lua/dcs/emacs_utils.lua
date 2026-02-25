@@ -81,32 +81,57 @@ function M.line_col_to_offset(lnum, c)
     return 0
 end
 
-function M.offset_to_line_col(buffer, offset)
-    ---@diagnostic disable-next-line: param-type-mismatch
-    local lines = vim.fn.getbufline(buffer, 1, "$")
+if vim.api then
 
-    local line_offset = 0
-    for l, line in ipairs(lines) do
-        local len = vim.fn.strcharlen(line)
+    function M.offset_to_line_col(buffer, offset)
+        ---@diagnostic disable-next-line: param-type-mismatch
+        local lines = vim.fn.getbufline(buffer, 1, "$")
+        local line_offset = 0
 
-        if line_offset + len >= offset then
-            local col_offset = offset - line_offset
+        for l, line in ipairs(lines) do
+            local len = vim.fn.strcharlen(line)
 
-            return l, vim.fn.byteidx(line, col_offset - 1) + 1
+            if line_offset + len >= offset then
+                local col_offset = offset - line_offset
+
+                return l, vim.fn.byteidx(line, col_offset - 1) + 1
+            end
+
+            -- need + 1 for newline
+            line_offset = line_offset + len + 1
         end
 
-        -- need + 1 for newline
-        line_offset = line_offset + len + 1
+        return 0, 0
     end
 
-    return 0, 0
-end
-
-if vim.api then
     function M.insert(str)
         vim.api.nvim_put(vim.split(str, "\n"), "l", false, false)
     end
 else
+    function M.offset_to_line_col(buffer, offset)
+        ---@diagnostic disable-next-line: param-type-mismatch
+        local lines = vim.fn.getbufline(buffer, 1, "$")
+
+        local line_offset = 0
+        local l = 1
+        for line in lines() do
+            local len = vim.fn.strcharlen(line)
+
+            if line_offset + len >= offset then
+                local col_offset = offset - line_offset
+
+                return l, vim.fn.byteidx(line, col_offset - 1) + 1
+            end
+
+            -- need + 1 for newline
+            line_offset = line_offset + len + 1
+            l = l + 1
+        end
+
+        return 0, 0
+    end
+
+
     function M.insert(str)
         vim.g.dcs_insert_str = str
         vim.fn.execute("put =b:dcs_insert_str")

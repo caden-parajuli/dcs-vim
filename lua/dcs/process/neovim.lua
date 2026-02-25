@@ -9,14 +9,12 @@ M._process = nil
 
 --- Determine the full command with arguments to run the dcs backend
 local function backend_cmd()
-    local config = require("dcs.config").config
-
-    local cmd = { config.backend }
-    if config.log then
+    local cmd = { vim.g.dcs_backend }
+    if vim.g.dcs_log then
         cmd[2] = "--log"
     end
 
-    if not config.use_indexing then
+    if not vim.g.dcs_use_indexing then
         cmd[#cmd + 1] = "--no-indexing"
     end
 
@@ -50,10 +48,10 @@ local function process_answer(buffer)
                 table.insert(message_queue, message_tail)
 
                 local message = table.concat(message_queue)
-                debug.debug_notify("Recieved message: " .. message)
+                debug.debug_notify("Received message: " .. message)
 
                 vim.schedule(function()
-                    evaluator.eval(buffer, M._process, parser.parse(message))
+                    evaluator.eval(buffer, parser.parse(message))
                 end)
 
                 message_queue = { next_message }
@@ -68,7 +66,7 @@ end
 function M.start_process(buffer)
     local config = require("dcs.config").config
 
-    if config.backend == nil then
+    if vim.g.dcs_backend == nil then
         vim.notify("Must configure the backend variable", vim.log.levels.INFO)
         return
     end
@@ -98,9 +96,12 @@ function M.start_process(buffer)
         buffer = buffer,
         callback = function()
             M.kill()
-            vim.notify("killed")
         end
     })
+
+    for _,root in ipairs(vim.g.dcs_root_list) do
+        M.send("add-root " .. root)
+    end
 end
 
 function M.kill()

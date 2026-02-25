@@ -19,9 +19,8 @@ end
 ---Create an environment for the Lisp evaluator.
 ---Some of these symbols are likely unnecessary.
 ---@param buffer integer
----@param process any
 ---@return table
-function M.base_env(buffer, process)
+function M.base_env(buffer)
     return {
         ["+"] = function(a, b) return a + b end,
         ["-"] = function(a, b) return a - b end,
@@ -40,7 +39,10 @@ function M.base_env(buffer, process)
         ["message"] = emacs.message,
         ["dcs-mode-noop"] = commands.dcs_noop,
         ["dcs-mode-comment"] = commands.dcs_comment,
-        ["progn"] = function() return arg[#arg] end, -- LISP is strict
+        ["progn"] = function(...)
+            local arg = { ... }
+            return arg[#arg] -- LISP is strict
+        end,
 
         ["dcs-mode-highlight-comment"] = with_buffer(buffer, highlight.highlight_comment),
         ["dcs-mode-highlight-keyword"] = with_buffer(buffer, highlight.highlight_keyword),

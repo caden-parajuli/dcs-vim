@@ -11,6 +11,10 @@ If it contains `+lua/dyn`, see [here](https://vi.stackexchange.com/questions/130
 
 ## Installation
 
+...
+
+This plugin requires Vim's built-in `filetype` plugin. You can enable this by adding `:filetype plugin on` to your `vimrc` (to see if this is needed, check `:filetype`).
+
 ## Differences from Emacs dcs-mode
 
 The main difference is that the quickfix list is used for errors, rather than another buffer.
