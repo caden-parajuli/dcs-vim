@@ -31,7 +31,7 @@ end
 function M.on_file(ev_args)
     vim.bo.commentstring = "-- %s"
 
-    require("dcs.process.neovim").start_process(ev_args.buf)
+    require("dcs.process").start_process(ev_args.buf)
 
     require("dcs.commands").setup(ev_args.buf)
     require("dcs.keymap").setup()

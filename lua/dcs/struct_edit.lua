@@ -12,6 +12,7 @@ function M.try_send_init()
 end
 
 function M.struct_edit()
+    local current_buffer = emacs.current_buffer()
     emacs.message("Entering structured editing")
     require("dcs.highlight").clear_highlights(0)
     require("dcs.errors").clear_errors()
@@ -22,7 +23,7 @@ function M.struct_edit()
         M.edit_autocmd = vim.api.nvim_create_autocmd(
             { "TextChanged", "TextChangedI", "TextChangedP" },
             {
-                buffer = emacs.current_buffer(),
+                buffer = current_buffer,
                 desc = "Enter free edit mode on buffer change",
                 group = "dcs",
                 callback = function(_)
@@ -36,8 +37,8 @@ function M.struct_edit()
         -- Vim
         M.edit_autocmd = vim.dict({
             event = vim.list({ "TextChanged", "TextChangedI", "TextChangedP" }),
-            group = "dcs",
-            bufnr = emacs.current_buffer(),
+            group = "dcs_free",
+            bufnr = current_buffer,
             cmd = "Dcs freeEdit",
             once = true
         })
@@ -46,7 +47,6 @@ function M.struct_edit()
 end
 
 function M.finish_init()
-    print("In struct edit")
     M.in_struct_edit = true
     errors.create_error_buffer()
 end
@@ -64,7 +64,9 @@ function M.free_edit(suppress_message)
             vim.api.nvim_del_autocmd(M.edit_autocmd)
         else
             -- Vim
-            vim.fn.autocmd_delete(vim.list({ M.edit_autocmd }))
+            vim.fn.autocmd_delete(vim.list{
+                vim.dict{group = "dcs_free"}
+            })
         end
 
         M.edit_autocmd = nil

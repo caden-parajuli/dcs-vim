@@ -3,4 +3,5 @@ if vim.api then
     return require("dcs.highlight.neovim")
 end
 
+-- We are in Vim
 return require("dcs.highlight.vim")

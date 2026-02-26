@@ -2,7 +2,6 @@ local M = {}
 
 local debug = require("dcs.debug")
 local emacs = require("dcs.emacs_utils")
-local shared = require("dcs.highlight.shared")
 
 ---@class (exact) NavigationFocus
 ---@field start_offset integer
@@ -19,21 +18,36 @@ local current_navigation_focus = nil
 ---@class (exact) NavigationFocus
 local new_navigation_focus = nil
 
+--- Computes textprop extents
+---@param buffer integer
+---@param start_offset integer
+---@param end_offset integer
+---@return integer start_lnum
+---@return integer start_col
+---@return integer end_lnum
+---@return integer end_col
+local function get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col = emacs.offset_to_line_col(buffer, start_offset)
+    local end_lnum, end_col = emacs.offset_to_line_col(buffer, end_offset)
+
+    return start_lnum, start_col, end_lnum, end_col
+end
+
+function M.setup(buffer)
+    vim.fn.prop_type_add("dcs_comment", vim.dict{ highlight = "Comment" })
+    vim.fn.prop_type_add("dcs_keyword", vim.dict{ highlight = "Keyword" })
+    vim.fn.prop_type_add("dcs_error", vim.dict{ highlight = "Error" })
+    vim.fn.prop_type_add("dcs_focused_error", vim.dict{ highlight = "Error" })
+    vim.fn.prop_type_add("dcs_navigation_focus", vim.dict{ highlight = "Italic" })
+end
 
 function M.log_highlight(kind, startpos, endpos)
     debug.debug_notify(string.format("highlight %s %d %d in %s", kind, startpos, endpos, vim.fn.expand("%")))
 end
 
 function M.rehighlight(callback)
-    require("dcs.process").send(table.concat{"rehighlight ", tostring(emacs.point()), " ", callback})
-end
-
-function M.log_highlight(kind, startpos, endpos)
-    debug.debug_notify(string.format("highlight %s %d %d in %s", kind, startpos, endpos, vim.fn.expand("%")))
-end
-
-function M.rehighlight(callback)
-    require("dcs.process").send(table.concat{"rehighlight ", tostring(emacs.point()), " ", callback})
+    local message = table.concat{"rehighlight ", tostring(emacs.point()), " ", callback}
+    require("dcs.process").send(message)
 end
 
 
@@ -45,14 +59,14 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_keyword(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    --- @todo
-    -- vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --     end_line = end_lnum,
-    --     end_col = end_col,
-    --     hl_group = "Keyword",
-    -- })
+    vim.fn.prop_add(start_lnum, start_col, vim.dict{
+        type = "dcs_keyword",
+        end_lnum = end_lnum,
+        end_col = end_col,
+        bufnum = buffer,
+    })
 end
 
 ---@param buffer integer
@@ -60,34 +74,14 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_comment(buffer, kind, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    --- @todo
-    -- local cases = {
-    --     ["closed"] = function()
-    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --             end_line = end_lnum,
-    --             end_col = end_col,
-    --             hl_group = "Comment",
-    --         })
-    --     end,
-    --     ["open-right"] = function()
-    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --             end_col = end_col,
-    --             end_right_gravity = true,
-    --             hl_group = "Comment",
-    --         })
-    --     end,
-    --     ["open-left"] = function()
-    --         vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --             end_col = end_col,
-    --             right_gravity = false,
-    --             hl_group = "Comment",
-    --         })
-    --     end
-    -- }
-    --
-    -- return cases[kind]()
+    vim.fn.prop_add(start_lnum, start_col, vim.dict{
+        type = "dcs_comment",
+        end_lnum = end_lnum,
+        end_col = end_col,
+        bufnum = buffer,
+    })
 end
 
 --#region Error Highlighting
@@ -96,28 +90,28 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_error(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    --- @todo
-    -- vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --     end_line = end_lnum,
-    --     end_col = end_col,
-    --     hl_group = "Error",
-    -- })
+    vim.fn.prop_add(start_lnum, start_col, vim.dict{
+        type = "dcs_error",
+        end_lnum = end_lnum,
+        end_col = end_col,
+        bufnum = buffer,
+    })
 end
 
 ---@param buffer integer
 ---@param start_offset integer
 ---@param end_offset integer
 function M.set_error_focus(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    --- @todo
-    -- current_error_focus = vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
-    --     end_line = end_lnum,
-    --     end_col = end_col,
-    --     hl_group = "DiagnosticUnderlineError",
-    -- })
+    vim.fn.prop_add(start_lnum, start_col, vim.dict{
+        type = "dcs_focused_error",
+        end_lnum = end_lnum,
+        end_col = end_col,
+        bufnum = buffer,
+    })
 end
 
 ---@param buffer integer
@@ -134,9 +128,10 @@ end
 ---Clear the navigation focus if there is one, without rehighlighting.
 ---@param buffer integer
 function M.clear_navigation_focus_no_rehighlighting(buffer)
-    if not buffer then
-        buffer = 0
+    if not buffer or buffer == 0 then
+        buffer = emacs.current_buffer()
     end
+
     if current_navigation_focus then
         --- @todo vim.api.nvim_buf_del_extmark(buffer, namespace, current_navigation_focus.extmark)
         current_error_focus = nil
@@ -164,7 +159,7 @@ function M.set_navigation_focus(buffer, start_pos, end_pos)
         M.set_navigation_focus(buffer, end_pos, start_pos)
     end
 
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_pos, end_pos)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_pos, end_pos)
     new_navigation_focus = {
         start_offset = start_pos,
         start_lnum = start_lnum,
@@ -186,14 +181,12 @@ function M.finish_set_navigation_focus(buffer)
     if current_navigation_focus == nil then
         return
     end
-    --- @todo
-    -- current_navigation_focus.extmark = vim.api.nvim_buf_set_extmark(buffer, namespace,
-    --     current_navigation_focus.start_lnum, current_navigation_focus.start_col, {
-    --     end_line = current_navigation_focus.end_lnum,
-    --     end_col = current_navigation_focus.end_col,
-    --     --- @todo fix the hl_group
-    --     hl_group = "Italic",
-    -- })
+    vim.fn.prop_add(current_navigation_focus.start_lnum, current_navigation_focus.start_col, vim.dict{
+        type = "dcs_navigation_focus",
+        end_lnum = current_navigation_focus.end_lnum,
+        end_col = current_navigation_focus.end_col,
+        bufnum = buffer,
+    })
 end
 
 ---Return true/false depending on whether or not point is in the extent under navigation focus.

@@ -37,6 +37,7 @@ function M.on_file()
     require("dcs.process").start_process(buffer)
     require("dcs.commands").setup(buffer)
     require("dcs.keymap").setup()
+    require("dcs.highlight").setup(buffer)
 end
 
 M.setup()

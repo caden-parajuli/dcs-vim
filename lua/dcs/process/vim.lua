@@ -47,7 +47,9 @@ function M.process_answer(buffer)
                 local message = table.concat(message_queue)
                 debug.debug_notify("Received message: " .. message)
 
-                evaluator.eval(buffer, parser.parse(message))
+                vim.fn.timer_start(0, function ()
+                    evaluator.eval(buffer, parser.parse(message))
+                end)
 
                 message_queue = { next_message }
             end
@@ -85,7 +87,7 @@ function M.start_process(buffer)
         let s:cb = luaeval('require("dcs.process").process_answer(%d)')
         let s:job = job_start(luaeval("vim.list(require('dcs.process').backend_cmd())"),
                               { "mode": "raw", "err_io": "null", "noblock": 1, "stoponexit": "term", "out_cb": s:cb })
-        let s:channel = job_getchannel(s:job)
+        let g:_dcs_channel = job_getchannel(s:job)
     ]], buffer))
 
     local acmd = vim.dict({
@@ -105,7 +107,7 @@ function M.kill()
     vim.fn.execute([[
         call job_stop(s:job)
         unlet s:job
-        unlet s:channel
+        unlet g:_dcs_channel
         unlet s:cb
     ]])
 end
@@ -117,8 +119,10 @@ function M.send(msg)
     local msg_str = msg .. consts.dcs_command_delimiter
     M._msg_blob = vim.blob(msg_str)
     vim.fn.execute([[
-        if exists('s:channel')
-            call ch_sendraw(s:channel, luaeval("require('dcs.process')._msg_blob"))
+        if exists('g:_dcs_channel')
+            call ch_sendraw(g:_dcs_channel, luaeval("require('dcs.process')._msg_blob"))
+        else
+            call luaeval("require('dcs.debug').debug_notify('No channel')")
         endif
     ]])
 end

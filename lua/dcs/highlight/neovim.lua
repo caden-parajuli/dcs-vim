@@ -2,7 +2,6 @@ local M = {}
 
 local debug = require("dcs.debug")
 local emacs = require("dcs.emacs_utils")
-local shared = require("dcs.highlight.shared")
 
 ---@class (exact) NavigationFocus
 ---@field start_offset integer
@@ -18,8 +17,24 @@ local namespace = vim.api.nvim_create_namespace("dcs")
 local current_error_focus = nil
 ---@class (exact) NavigationFocus
 local current_navigation_focus = nil
----@class (exact) NavigationFocus
+---@class (e"dcs.process.process"ionFocus
 local new_navigation_focus = nil
+
+--- Computes the extmark extents.
+--- Extmarks use a different position scheme since they are between characters
+---@param buffer integer
+---@param start_offset integer
+---@param end_offset integer
+---@return integer start_lnum
+---@return integer start_col
+---@return integer end_lnum
+---@return integer end_col
+local function get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col = emacs.offset_to_line_col(buffer, start_offset)
+    local end_lnum, end_col = emacs.offset_to_line_col(buffer, end_offset)
+
+    return start_lnum - 1, start_col - 1, end_lnum - 1, end_col
+end
 
 
 function M.log_highlight(kind, startpos, endpos)
@@ -39,7 +54,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_keyword(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
@@ -53,7 +68,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_comment(buffer, kind, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     local cases = {
         ["closed"] = function()
@@ -88,7 +103,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.highlight_error(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
@@ -101,7 +116,7 @@ end
 ---@param start_offset integer
 ---@param end_offset integer
 function M.set_error_focus(buffer, start_offset, end_offset)
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_offset, end_offset)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
     current_error_focus = vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
@@ -154,7 +169,7 @@ function M.set_navigation_focus(buffer, start_pos, end_pos)
         M.set_navigation_focus(buffer, end_pos, start_pos)
     end
 
-    local start_lnum, start_col, end_lnum, end_col = shared.get_ext(buffer, start_pos, end_pos)
+    local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_pos, end_pos)
     new_navigation_focus = {
         start_offset = start_pos,
         start_lnum = start_lnum,
