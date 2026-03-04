@@ -1,4 +1,4 @@
-δ Bool = True | False
+δ Bool = True |False
 
 not : Bool → Bool = λ b . γ b {
      True → False

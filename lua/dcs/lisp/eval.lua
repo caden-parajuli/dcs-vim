@@ -33,7 +33,7 @@ function M.eval(buffer, t)
         end
 
         if f == nil then
-            require("dcs.emacs_utils").message(string.format("Function not defined: %s", pp.pPrint(t[1])))
+            require("dcs.debug").force_debug_notify(string.format("Function not defined: %s", pp.pPrint(t[1])))
             return nil
         end
 

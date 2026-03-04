@@ -98,7 +98,7 @@ function M.start_process(buffer)
     })
     vim.fn.autocmd_add(vim.list({ acmd }))
 
-    for _, root in vim.g.dcs_root_list() do
+    for root in vim.g.dcs_root_list() do
         M.send("add-root " .. root)
     end
 end

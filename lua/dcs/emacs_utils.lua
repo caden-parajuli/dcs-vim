@@ -1,8 +1,7 @@
 local M = {}
 
 if vim.notify ~= nil then
-    -- M.message = vim.notify
-    M.message = print
+    M.message = vim.notify
 else
     M.message = print
 end

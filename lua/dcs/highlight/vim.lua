@@ -30,34 +30,34 @@ local function get_ext(buffer, start_offset, end_offset)
     local start_lnum, start_col = emacs.offset_to_line_col(buffer, start_offset)
     local end_lnum, end_col = emacs.offset_to_line_col(buffer, end_offset)
 
-    return start_lnum, start_col, end_lnum, end_col
+    return start_lnum, start_col, end_lnum, end_col + 1
 end
 
 function M.setup(buffer)
+    vim.command("hi default link DcsComment Comment")
+    vim.command("hi default link DcsKeyword Keyword")
+    vim.command("hi default link DcsError Error")
+    vim.command("hi default DcsNavigationFocus guifg=#cdcd00 ctermfg=yellow")
+    vim.command("hi default link DcsFocusedError DcsError")
+    vim.command("hi default DcsFocusedError term=underline")
+
     local comment_color = vim.g.dcs_comment_color
     local keyword_color = vim.g.dcs_keyword_color
     local error_color = vim.g.dcs_error_color
     local navigation_color = vim.g.dcs_navigation_color
 
     if comment_color then
-        vim.command("hi DcsComment guifg=" .. comment_color)
+        vim.command(string.format("hi DcsComment guifg=%s ctermfg=%s", comment_color, comment_color))
     end
     if keyword_color then
-        vim.command("hi DcsKeyword guifg=" .. keyword_color)
+        vim.command(string.format("hi DcsKeyword guifg=%s ctermfg=%s", keyword_color, keyword_color))
     end
     if navigation_color then
-        vim.command("hi DcsNavigationFocus guifg=" .. navigation_color)
+        vim.command(string.format("hi DcsNavigationFocus guifg=%s ctermfg=%s", navigation_color, navigation_color))
     end
     if error_color then
-        vim.command("hi DcsError guifg=" .. error_color)
+        vim.command(string.format("hi DcsError guifg=%s ctermfg=%s", error_color, error_color))
     end
-
-    vim.command("hi default link DcsComment Comment")
-    vim.command("hi default link DcsKeyword Keyword")
-    vim.command("hi default link DcsError Error")
-    vim.command("hi default DcsNavigationFocus fg=#cdcd00")
-    vim.command("hi link DcsFocusedError DcsError")
-    vim.command("hi DcsFocusedError term=underline")
 
     vim.fn.prop_type_add("dcs_comment_closed", vim.dict{ highlight = "DcsComment" })
     vim.fn.prop_type_add("dcs_comment_open_right", vim.dict{ highlight = "DcsComment", end_incl = true })
@@ -67,6 +67,7 @@ function M.setup(buffer)
     vim.fn.prop_type_add("dcs_focused_error", vim.dict{ highlight = "DcsFocusedError" })
     vim.fn.prop_type_add("dcs_navigation_focus", vim.dict{ highlight = "DcsNavigationFocus" })
 end
+
 
 function M.log_highlight(kind, startpos, endpos)
     debug.debug_notify(string.format("highlight %s %d-%d in %s", kind, startpos, endpos, vim.fn.expand("%")))
@@ -80,7 +81,8 @@ end
 
 ---@param buffer integer
 function M.clear_highlights(buffer)
-    --- @todo vim.api.nvim_buf_clear_namespace(buffer, namespace, 0, -1)
+    local end_line = vim.fn.line("$")
+    vim.fn.prop_clear(1, end_line)
 end
 
 ---@param start_offset integer

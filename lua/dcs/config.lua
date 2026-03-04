@@ -6,14 +6,10 @@ M.config = {
     debug = false,
     log = false,
     use_indexing = true,
-    -- comment_color = nil,
-    -- keyword_color = nil,
-    -- error_color = nil,
-    -- navigation_color = nil,
-    comment_color = "#a0522d",    -- sienna
-    keyword_color = "#32cd32",    -- lime green
-    error_color = "#ffa500",      -- orange
-    navigation_color = "#cdcd00", -- yellow
+    comment_color = nil,
+    keyword_color = nil,
+    error_color = nil,
+    navigation_color = nil,
 }
 
 local global_prefix = "dcs_"
