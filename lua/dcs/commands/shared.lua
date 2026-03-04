@@ -21,7 +21,7 @@ local function to_haskell_interactive(outdir)
         outdir = vim.fn.input("Output directory: ", vim.fn.getcwd() .. "/", "dir")
     end
 
-    require("dcs.to_haskell").to_haskell(outdir)
+    dcs_commands.to_haskell(outdir)
 end
 
 M.commands = {

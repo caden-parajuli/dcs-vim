@@ -35,6 +35,7 @@ function M.on_file(ev_args)
 
     require("dcs.commands").setup(ev_args.buf)
     require("dcs.keymap").setup()
+    require("dcs.highlight").setup(ev_args.buf)
 end
 
 return M

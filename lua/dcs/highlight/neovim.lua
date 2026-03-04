@@ -36,15 +36,44 @@ local function get_ext(buffer, start_offset, end_offset)
     return start_lnum - 1, start_col - 1, end_lnum - 1, end_col
 end
 
+function M.setup(buffer)
+    vim.api.nvim_set_hl_ns(namespace)
+
+    local comment_color = vim.g.dcs_comment_color
+    local keyword_color = vim.g.dcs_keyword_color
+    local error_color = vim.g.dcs_error_color
+    local navigation_color = vim.g.dcs_navigation_color
+
+    if comment_color then
+        vim.api.nvim_set_hl(namespace, "DcsComment", { fg = comment_color })
+    end
+    if keyword_color then
+        vim.api.nvim_set_hl(namespace, "DcsKeyword", { fg = keyword_color })
+    end
+    if navigation_color then
+        vim.api.nvim_set_hl(namespace, "DcsNavigationFocus", { fg = navigation_color })
+    end
+    if error_color then
+        vim.api.nvim_set_hl(namespace, "DcsError", { fg = error_color })
+        vim.api.nvim_set_hl(namespace, "DcsFocusedError", { fg = error_color, underline = true })
+    end
+
+    vim.api.nvim_set_hl(namespace, "DcsComment", { default = true, link = "Comment" })
+    vim.api.nvim_set_hl(namespace, "DcsKeyword", { default = true, link = "Keyword" })
+    vim.api.nvim_set_hl(namespace, "DcsError", { default = true, link = "Error" })
+    vim.api.nvim_set_hl(namespace, "DcsNavigationFocus", { default = true, fg = "#cdcd00" })
+
+    local error_hl = vim.api.nvim_get_hl(0, { name = "Error" })
+    vim.api.nvim_set_hl(namespace, "DcsFocusedError", { default = true, standout = true, fg = error_hl.fg, bg = error_hl.bg })
+end
 
 function M.log_highlight(kind, startpos, endpos)
     debug.debug_notify(string.format("highlight %s %d %d in %s", kind, startpos, endpos, vim.fn.expand("%")))
 end
 
 function M.rehighlight(callback)
-    require("dcs.process").send(table.concat{"rehighlight ", tostring(emacs.point()), " ", callback})
+    require("dcs.process").send(table.concat { "rehighlight ", tostring(emacs.point()), " ", callback })
 end
-
 
 ---@param buffer integer
 function M.clear_highlights(buffer)
@@ -59,8 +88,9 @@ function M.highlight_keyword(buffer, start_offset, end_offset)
     vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
         end_col = end_col,
-        hl_group = "Keyword",
+        hl_group = "DcsKeyword",
     })
+    vim.api.nvim_set_hl_ns(namespace)
 end
 
 ---@param buffer integer
@@ -75,21 +105,21 @@ function M.highlight_comment(buffer, kind, start_offset, end_offset)
             vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
                 end_line = end_lnum,
                 end_col = end_col,
-                hl_group = "Comment",
+                hl_group = "DcsComment",
             })
         end,
         ["open-right"] = function()
             vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
                 end_col = end_col,
                 end_right_gravity = true,
-                hl_group = "Comment",
+                hl_group = "DcsComment",
             })
         end,
         ["open-left"] = function()
             vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
                 end_col = end_col,
                 right_gravity = false,
-                hl_group = "Comment",
+                hl_group = "DcsComment",
             })
         end
     }
@@ -108,7 +138,7 @@ function M.highlight_error(buffer, start_offset, end_offset)
     vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
         end_col = end_col,
-        hl_group = "Error",
+        hl_group = "DcsError",
     })
 end
 
@@ -121,7 +151,7 @@ function M.set_error_focus(buffer, start_offset, end_offset)
     current_error_focus = vim.api.nvim_buf_set_extmark(buffer, namespace, start_lnum, start_col, {
         end_line = end_lnum,
         end_col = end_col,
-        hl_group = "DiagnosticUnderlineError",
+        hl_group = "DcsFocusedError",
     })
 end
 
@@ -193,11 +223,11 @@ function M.finish_set_navigation_focus(buffer)
     end
     current_navigation_focus.extmark = vim.api.nvim_buf_set_extmark(buffer, namespace,
         current_navigation_focus.start_lnum, current_navigation_focus.start_col, {
-        end_line = current_navigation_focus.end_lnum,
-        end_col = current_navigation_focus.end_col,
-        --- @todo fix the hl_group
-        hl_group = "Italic",
-    })
+            end_line = current_navigation_focus.end_lnum,
+            end_col = current_navigation_focus.end_col,
+            --- @todo fix the hl_group
+            hl_group = "DcsNavigationFocus",
+        })
 end
 
 ---Return true/false depending on whether or not point is in the extent under navigation focus.

@@ -17,4 +17,8 @@ function M.eval()
     require("dcs.process").send("eval " .. tostring(emacs.point()))
 end
 
+function M.to_haskell(output_dir)
+    require("dcs.process").send("to-haskell " .. output_dir)
+end
+
 return M

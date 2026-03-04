@@ -5,9 +5,19 @@ local debug_logs = {}
 function M.debug_notify(msg)
     if vim.g.dcs_debug then
         if vim.notify ~= nil then
+            -- Neovim
             vim.notify(msg, vim.log.levels.DEBUG, { title = "DCS Debug" })
         elseif vim.fn.popup_notification ~= nil then
-            vim.fn.popup_notification(msg, vim.dict({ pos = "topright", col = vim.eval("&columns") - 1, maxwidth = 80 }))
+            -- Vim
+            local columns = vim.eval("&columns")
+            vim.fn.popup_notification(
+                msg,
+                vim.dict({
+                    pos = "topright",
+                    col = columns - 1,
+                    maxwidth = math.floor(columns / 2),
+                })
+            )
         else
             print(msg)
         end

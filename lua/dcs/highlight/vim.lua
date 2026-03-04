@@ -34,15 +34,42 @@ local function get_ext(buffer, start_offset, end_offset)
 end
 
 function M.setup(buffer)
-    vim.fn.prop_type_add("dcs_comment", vim.dict{ highlight = "Comment" })
-    vim.fn.prop_type_add("dcs_keyword", vim.dict{ highlight = "Keyword" })
-    vim.fn.prop_type_add("dcs_error", vim.dict{ highlight = "Error" })
-    vim.fn.prop_type_add("dcs_focused_error", vim.dict{ highlight = "Error" })
-    vim.fn.prop_type_add("dcs_navigation_focus", vim.dict{ highlight = "Italic" })
+    local comment_color = vim.g.dcs_comment_color
+    local keyword_color = vim.g.dcs_keyword_color
+    local error_color = vim.g.dcs_error_color
+    local navigation_color = vim.g.dcs_navigation_color
+
+    if comment_color then
+        vim.command("hi DcsComment guifg=" .. comment_color)
+    end
+    if keyword_color then
+        vim.command("hi DcsKeyword guifg=" .. keyword_color)
+    end
+    if navigation_color then
+        vim.command("hi DcsNavigationFocus guifg=" .. navigation_color)
+    end
+    if error_color then
+        vim.command("hi DcsError guifg=" .. error_color)
+    end
+
+    vim.command("hi default link DcsComment Comment")
+    vim.command("hi default link DcsKeyword Keyword")
+    vim.command("hi default link DcsError Error")
+    vim.command("hi default DcsNavigationFocus fg=#cdcd00")
+    vim.command("hi link DcsFocusedError DcsError")
+    vim.command("hi DcsFocusedError term=underline")
+
+    vim.fn.prop_type_add("dcs_comment_closed", vim.dict{ highlight = "DcsComment" })
+    vim.fn.prop_type_add("dcs_comment_open_right", vim.dict{ highlight = "DcsComment", end_incl = true })
+    vim.fn.prop_type_add("dcs_comment_open_left", vim.dict{ highlight = "DcsComment", start_incl = true })
+    vim.fn.prop_type_add("dcs_keyword", vim.dict{ highlight = "DcsKeyword" })
+    vim.fn.prop_type_add("dcs_error", vim.dict{ highlight = "DcsError" })
+    vim.fn.prop_type_add("dcs_focused_error", vim.dict{ highlight = "DcsFocusedError" })
+    vim.fn.prop_type_add("dcs_navigation_focus", vim.dict{ highlight = "DcsNavigationFocus" })
 end
 
 function M.log_highlight(kind, startpos, endpos)
-    debug.debug_notify(string.format("highlight %s %d %d in %s", kind, startpos, endpos, vim.fn.expand("%")))
+    debug.debug_notify(string.format("highlight %s %d-%d in %s", kind, startpos, endpos, vim.fn.expand("%")))
 end
 
 function M.rehighlight(callback)
@@ -76,12 +103,34 @@ end
 function M.highlight_comment(buffer, kind, start_offset, end_offset)
     local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    vim.fn.prop_add(start_lnum, start_col, vim.dict{
-        type = "dcs_comment",
-        end_lnum = end_lnum,
-        end_col = end_col,
-        bufnum = buffer,
-    })
+    local cases = {
+        ["closed"] = function()
+            vim.fn.prop_add(start_lnum, start_col, vim.dict{
+                type = "dcs_comment_closed",
+                end_lnum = end_lnum,
+                end_col = end_col,
+                bufnum = buffer,
+            })
+        end,
+        ["open-right"] = function()
+            vim.fn.prop_add(start_lnum, start_col, vim.dict{
+                type = "dcs_comment_open_right",
+                end_lnum = end_lnum,
+                end_col = end_col,
+                bufnum = buffer,
+            })
+        end,
+        ["open-left"] = function()
+            vim.fn.prop_add(start_lnum, start_col, vim.dict{
+                type = "dcs_comment_open_left",
+                end_lnum = end_lnum,
+                end_col = end_col,
+                bufnum = buffer,
+            })
+        end,
+    }
+
+    cases[kind]()
 end
 
 --#region Error Highlighting

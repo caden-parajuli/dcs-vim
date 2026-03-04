@@ -21,13 +21,21 @@ The main difference is that the quickfix list is used for errors, rather than an
 This allows standard Vim commands such as `cnext` and `cprev` to be used, rather than a custom solution.
 However, error messages are no longer separated into a brief message and details;
 these are combined into one message in the quickfix list since the quickfix list cannot display multiline messages.
+Additionally, using the quickfix list to navigate between errors does not change the highlighting
+of the focused error like it does in the Emacs mode.
 
-Syntax colors are taken from Vim's highlight groups, rather than custom defined values.
+Default syntax colors are taken from Vim's highlight groups, rather than hardcoded values
+(with the exception of navigation, which has no analog in Vim), but they can be changed.
+For example, to use the Emacs mode's default colors, put the following in your vimrc:
+
+```vim
+let g:dcs_comment_color = "#a0522d"
+let g:dcs_keyword_color = "#32cd32"
+let g:dcs_error_color = "#ffa500"
+let g:dcs_navigation_color = "#cdcd00"
+```
 
 ## Implementation Details
 
-This works by using an evaluator for a small subset of Emacs Lisp. If you have
-[LPeg](https://www.inf.puc-rio.br/~roberto/lpeg/) installed and accessible from
-Vim (this is always the case for Neovim 0.10+) then this will be used automatically
-to accelerate the Lisp parsing. If it is not installed, a hand-written parser
-is used.
+This works by using an evaluator for a subset of Emacs Lisp, with
+mappings from relevant Emacs functions to Lua functions.
