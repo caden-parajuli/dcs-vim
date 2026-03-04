@@ -157,7 +157,7 @@ end
 function M.set_error_focus(buffer, start_offset, end_offset)
     local start_lnum, start_col, end_lnum, end_col = get_ext(buffer, start_offset, end_offset)
 
-    vim.fn.prop_add(start_lnum, start_col, vim.dict{
+    current_error_focus = vim.fn.prop_add(start_lnum, start_col, vim.dict{
         type = "dcs_focused_error",
         end_lnum = end_lnum,
         end_col = end_col,
@@ -168,7 +168,10 @@ end
 ---@param buffer integer
 function M.clear_error_focus(buffer)
     if current_error_focus then
-        --- @todo vim.api.nvim_buf_del_extmark(buffer, namespace, current_error_focus)
+        vim.fn.prop_remove(vim.dict{
+            id = current_error_focus,
+            bufnr = buffer,
+        })
         current_error_focus = nil
     end
 end
@@ -184,7 +187,10 @@ function M.clear_navigation_focus_no_rehighlighting(buffer)
     end
 
     if current_navigation_focus then
-        --- @todo vim.api.nvim_buf_del_extmark(buffer, namespace, current_navigation_focus.extmark)
+        vim.fn.prop_remove(vim.dict{
+            id = current_error_focus,
+            bufnr = buffer,
+        })
         current_error_focus = nil
     end
 end

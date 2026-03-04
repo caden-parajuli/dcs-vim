@@ -14,8 +14,7 @@ function M.handler(args)
     if command ~= nil then
         local f = shared.commands[command]
         if f ~= nil then
-            --- @todo pass other arguments
-            f()
+            f(unpack(args_list, 2))
         end
     end
 end

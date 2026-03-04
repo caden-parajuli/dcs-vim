@@ -225,7 +225,6 @@ function M.finish_set_navigation_focus(buffer)
         current_navigation_focus.start_lnum, current_navigation_focus.start_col, {
             end_line = current_navigation_focus.end_lnum,
             end_col = current_navigation_focus.end_col,
-            --- @todo fix the hl_group
             hl_group = "DcsNavigationFocus",
         })
 end
