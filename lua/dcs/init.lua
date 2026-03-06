@@ -1,13 +1,6 @@
 -- This file is only loaded by Neovim
 local M = {}
 
--- Neovim doesn't have these functions, it converts automatically
-local function id(x)
-    return x
-end
-vim.dict = id
-vim.list = id
-
 M.group = vim.api.nvim_create_augroup("dcs", {})
 M.namespace = vim.api.nvim_create_namespace("dcs")
 

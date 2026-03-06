@@ -4,7 +4,6 @@ local consts = require("dcs.consts")
 local debug = require("dcs.debug")
 
 local job = nil
-local channel = nil
 
 --- Determine the full command with arguments to run the dcs backend
 function M.backend_cmd()
@@ -75,20 +74,14 @@ function M.start_process(buffer)
         require("dcs.struct_edit").free_edit(true)
     end
 
-    -- job = vim.fn.job_start(vim.list(backend_cmd()), vim.dict({
-    -- job = vim.fn.job_start("/home/caden/collaboration/chronolog_env/dcs-new/backend/dist/dcs", vim.dict({
-    --     mode = "raw",
-    --     out_cb = process_answer(buffer),
-    --     err_io = "null",
-    --     noblock = true,
-    --     stoponexit = "term",
-    -- }))
+    -- job and channel ids cannot be accessed from Lua! They must be managed from VimScript.
     vim.fn.execute(string.format([[
         let s:cb = luaeval('require("dcs.process").process_answer(%d)')
         let s:job = job_start(luaeval("vim.list(require('dcs.process').backend_cmd())"),
                               { "mode": "raw", "err_io": "null", "noblock": 1, "stoponexit": "term", "out_cb": s:cb })
         let g:_dcs_channel = job_getchannel(s:job)
     ]], buffer))
+    job = true
 
     local acmd = vim.dict({
         event = "BufDelete",
@@ -110,6 +103,7 @@ function M.kill()
         unlet g:_dcs_channel
         unlet s:cb
     ]])
+    job = nil
 end
 
 --- Send a message to the backend

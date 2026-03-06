@@ -4,12 +4,6 @@ local highlight = require("dcs.highlight")
 local M = {}
 
 local default_extents = nil
--- local default_extents = {
---     which = nil,
---     startpos = nil,
---     index = nil,
---     endposs = {},
--- }
 
 M.current_extents = default_extents
 

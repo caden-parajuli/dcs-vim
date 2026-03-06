@@ -11,6 +11,7 @@ function M.set(modes, from, to)
     if type(modes) == "string" then
         vim.command(string.format("%snoremap %s %s", modes, from, to))
     else
+        --- @todo only do one map for {'n', 'v'}.
         for _, mode in ipairs(modes) do
             vim.command(string.format("%snoremap %s %s", mode, from, to))
         end
